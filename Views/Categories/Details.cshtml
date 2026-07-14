@@ -1,0 +1,46 @@
+﻿@model VirtualEventTicketing.Models.Category
+@{
+    ViewData["Title"] = "Category Details";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h1 class="mb-4">@Model.Name</h1>
+        
+        <div class="card shadow-lg mb-4">
+            <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h4 class="mb-0"><i class="fas fa-info-circle"></i> Category Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted">CATEGORY NAME</h6>
+                        <p class="fs-5">
+                            @Model.Name
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted">CATEGORY DESCRIPTION</h6>
+                        <p class="fs-5">
+                            @Model.Description
+                        </p>
+                    </div>
+                    <div class="col-md-8 mb-3">
+                        <h6 class="text-muted">CATEGORY EVENTS</h6>
+                        <p class="fs-5">
+                            @foreach (var catEvent in @Model.Events)
+                            {
+                                <script>
+                                    document.write('<i class="fa-solid fa-minus"></i> @catEvent.Title<br>');
+                                </script>
+                            }
+                        </p>
+                        <a href="/Categories" class="btn btn-secondary">
+                            <i class="fa-solid fa-arrow-left-long"></i> Return
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

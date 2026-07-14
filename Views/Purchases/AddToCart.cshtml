@@ -1,0 +1,131 @@
+@{
+    ViewData["Title"] = "Add to Cart";
+    var eventItem = ViewBag.Event as VirtualEventTicketing.Models.Event;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1 class="mb-4"><i class="fas fa-shopping-cart"></i> Add Tickets to Cart</h1>
+        
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">@eventItem.Title</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="fas fa-tag text-primary"></i>
+                            <strong>Category:</strong>
+                            <span class="badge bg-secondary ms-2">@eventItem.Category?.Name</span>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-calendar text-primary"></i>
+                            <strong>Date:</strong> @eventItem.EventDate.ToString("MMMM dd, yyyy")
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-clock text-primary"></i>
+                            <strong>Time:</strong> @eventItem.EventTime.ToString(@"hh\:mm") @(eventItem.EventTime.Hours >= 12 ? "PM" : "AM")
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="fas fa-dollar-sign text-success"></i>
+                            <strong>Price per Ticket:</strong>
+                            <span class="fs-4 text-success ms-2">$@eventItem.TicketPrice.ToString("F2")</span>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-ticket-alt text-info"></i>
+                            <strong>Available:</strong>
+                            @if (eventItem.AvailableTickets < 10)
+                            {
+                                <span class="badge bg-warning text-dark">Only @eventItem.AvailableTickets left!</span>
+                            }
+                            else
+                            {
+                                <span class="text-success">@eventItem.AvailableTickets tickets</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+
+                @if (eventItem.AvailableTickets > 0)
+                {
+                    <form asp-action="AddToCart" method="post">
+                        <input type="hidden" name="eventId" value="@eventItem.EventId" />
+                        
+                        <div class="mb-4">
+                            <label for="quantity" class="form-label">
+                                <strong>How many tickets would you like?</strong>
+                            </label>
+                            <div class="input-group" style="max-width: 200px;">
+                                <button type="button" class="btn btn-outline-secondary" onclick="decreaseQuantity()">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" id="quantity" name="quantity" value="1" 
+                                       min="1" max="@eventItem.AvailableTickets" 
+                                       class="form-control text-center" onchange="updateTotal()" />
+                                <button type="button" class="btn btn-outline-secondary" onclick="increaseQuantity()">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calculator"></i>
+                                Total: $<span id="totalPrice">@eventItem.TicketPrice.ToString("F2")</span>
+                            </h5>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                            <a href="/Events/Browse" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Back to Events
+                            </a>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+                        <h5><i class="fas fa-exclamation-circle"></i> Sold Out</h5>
+                        <p class="mb-0">Sorry, this event is currently sold out.</p>
+                    </div>
+                    <a href="/Events/Browse" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Browse Other Events
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ticketPrice = @eventItem.TicketPrice;
+    const maxTickets = @eventItem.AvailableTickets;
+
+    function updateTotal() {
+        const quantity = document.getElementById('quantity').value;
+        const total = (quantity * ticketPrice).toFixed(2);
+        document.getElementById('totalPrice').textContent = total;
+    }
+
+    function increaseQuantity() {
+        const input = document.getElementById('quantity');
+        if (parseInt(input.value) < maxTickets) {
+            input.value = parseInt(input.value) + 1;
+            updateTotal();
+        }
+    }
+
+    function decreaseQuantity() {
+        const input = document.getElementById('quantity');
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+            updateTotal();
+        }
+    }
+</script>

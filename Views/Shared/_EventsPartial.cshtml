@@ -1,0 +1,79 @@
+@model IEnumerable<VirtualEventTicketing.Models.Event>
+
+@if (Model.Any())
+{
+    <div class="row" id="eventsContainer">
+        @foreach (var evt in Model)
+        {
+            <div class="col-md-6 col-lg-4 mb-4 event-card">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <h5 class="card-title mb-0">@evt.Title</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <i class="fas fa-tag text-primary"></i>
+                            <span class="badge bg-secondary">@evt.Category?.Name</span>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-calendar text-primary"></i>
+                            @evt.EventDate.ToString("MMMM dd, yyyy")
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-clock text-primary"></i>
+                            @evt.EventTime.ToString(@"hh\:mm") @(evt.EventTime.Hours >= 12 ? "PM" : "AM")
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-dollar-sign text-success"></i>
+                            <strong class="fs-5">$@evt.TicketPrice.ToString("F2")</strong>
+                        </p>
+                        <p class="mb-3">
+                            <i class="fas fa-ticket-alt"></i>
+                            @if (evt.AvailableTickets == 0)
+                            {
+                                <span class="badge bg-danger">Sold Out</span>
+                            }
+                            else if (evt.AvailableTickets < 10)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-exclamation-triangle"></i> Only @evt.AvailableTickets left!
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-success">@evt.AvailableTickets available</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0">
+                        <a href="/Events/Details/@evt.EventId" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="fas fa-info-circle"></i> Details
+                        </a>
+                        @if (evt.AvailableTickets > 0)
+                        {
+                            <button class="btn btn-primary btn-sm add-to-cart-btn" 
+                                    data-event-id="@evt.EventId"
+                                    data-event-title="@evt.Title"
+                                    data-event-price="@evt.TicketPrice"
+                                    data-available="@evt.AvailableTickets">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary btn-sm" disabled>
+                                <i class="fas fa-times"></i> Sold Out
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> No events found matching your criteria.
+    </div>
+}

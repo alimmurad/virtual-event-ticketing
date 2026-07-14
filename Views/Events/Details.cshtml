@@ -1,0 +1,111 @@
+@model VirtualEventTicketing.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h1 class="mb-4">@Model.Title</h1>
+        
+        <div class="card shadow-lg mb-4">
+            <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h4 class="mb-0"><i class="fas fa-info-circle"></i> Event Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted">CATEGORY</h6>
+                        <p><span class="badge bg-secondary fs-6">@Model.Category?.Name</span></p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted">EVENT DATE</h6>
+                        <p class="fs-5">
+                            <i class="fas fa-calendar text-primary"></i>
+                            @Model.EventDate.ToString("MMMM dd, yyyy")
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted">EVENT TIME</h6>
+                        <p class="fs-5">
+                            <i class="fas fa-clock text-primary"></i>
+                            @Model.EventTime.ToString(@"hh\:mm") @(Model.EventTime.Hours >= 12 ? "PM" : "AM")
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted">TICKET PRICE</h6>
+                        <p class="fs-4 text-success fw-bold">
+                            <i class="fas fa-dollar-sign"></i>@Model.TicketPrice.ToString("F2")
+                        </p>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <h6 class="text-muted">AVAILABILITY</h6>
+                        @if (Model.AvailableTickets == 0)
+                        {
+                            <span class="badge bg-danger fs-6">Sold Out</span>
+                        }
+                        else if (Model.AvailableTickets < 10)
+                        {
+                            <span class="badge bg-warning text-dark fs-6">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Only @Model.AvailableTickets tickets remaining!
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success fs-6">
+                                <i class="fas fa-check-circle"></i>
+                                @Model.AvailableTickets tickets available
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (Model.AvailableTickets > 0)
+            {
+                <a href="/Purchases/AddToCart?eventId=@Model.EventId" class="btn btn-success btn-lg">
+                    <i class="fas fa-cart-plus"></i> Get Tickets
+                </a>
+            }
+            else
+            {
+                <button class="btn btn-secondary btn-lg" disabled>
+                    <i class="fas fa-times"></i> Sold Out
+                </button>
+            }
+            <a href="/Events/Browse" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-arrow-left"></i> Back to Events
+            </a>
+            <a href="/Events/Edit/@Model.EventId" class="btn btn-warning btn-lg">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-light mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-lightbulb"></i> About This Event</h5>
+                <p class="mb-2">This is a virtual event that you can attend from anywhere in the world.</p>
+                <p class="mb-2">You will receive event access details via email after purchase.</p>
+                <p class="mb-0">Join early to ensure the best experience!</p>
+            </div>
+        </div>
+
+        <div class="card border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-primary">
+                    <i class="fas fa-shield-alt"></i> Safe & Secure
+                </h5>
+                <ul class="mb-0">
+                    <li>Instant confirmation</li>
+                    <li>Secure payment</li>
+                    <li>24/7 support</li>
+                    <li>Easy refund policy</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

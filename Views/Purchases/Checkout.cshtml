@@ -1,0 +1,112 @@
+@model VirtualEventTicketing.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="mb-4"><i class="fas fa-credit-card"></i> Checkout</h1>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Guest Information</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Checkout" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="GuestName" class="form-label">Full Name *</label>
+                        <input asp-for="GuestName" class="form-control" placeholder="Enter your full name" />
+                        <span asp-validation-for="GuestName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GuestEmail" class="form-label">Email Address *</label>
+                        <input asp-for="GuestEmail" type="email" class="form-control" 
+                               placeholder="your.email@example.com" />
+                        <span asp-validation-for="GuestEmail" class="text-danger"></span>
+                        <small class="form-text text-muted">
+                            We'll send your tickets to this email address
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GuestPhone" class="form-label">Phone Number (Optional)</label>
+                        <input asp-for="GuestPhone" type="tel" class="form-control" 
+                               placeholder="(123) 456-7890" />
+                        <span asp-validation-for="GuestPhone" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required />
+                        <label class="form-check-label" for="termsCheck">
+                            I agree to the terms and conditions
+                        </label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check-circle"></i> Complete Purchase
+                        </button>
+                        <a href="/Purchases/ViewCart" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left"></i> Back to Cart
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Order Summary</h5>
+            </div>
+            <div class="card-body">
+                @foreach (var item in Model.CartItems)
+                {
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                        <div>
+                            <strong>@item.EventTitle</strong>
+                            <br />
+                            <small class="text-muted">
+                                @item.EventDate.ToString("MMM dd, yyyy") • Qty: @item.Quantity
+                            </small>
+                        </div>
+                        <div class="text-end">
+                            <strong>$@item.Subtotal.ToString("F2")</strong>
+                        </div>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Items:</span>
+                    <strong>@Model.CartItems.Count</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Tickets:</span>
+                    <strong>@Model.CartItems.Sum(i => i.Quantity)</strong>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <h5>Total Amount:</h5>
+                    <h5 class="text-success">$@Model.TotalCost.ToString("F2")</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-shield-alt"></i> Secure Checkout</h6>
+                <p class="small mb-0">
+                    Your information is encrypted and secure. Tickets will be sent to your email immediately after purchase.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

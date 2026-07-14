@@ -1,0 +1,98 @@
+@model List<VirtualEventTicketing.ViewModels.CartItemViewModel>
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1 class="mb-4"><i class="fas fa-shopping-cart"></i> Your Shopping Cart</h1>
+
+@if (Model.Any())
+{
+    <div class="row">
+        <div class="col-md-8">
+            @foreach (var item in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="card-title">@item.EventTitle</h5>
+                                <p class="mb-1">
+                                    <i class="fas fa-calendar"></i>
+                                    @item.EventDate.ToString("MMMM dd, yyyy")
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <strong>$@item.TicketPrice.ToString("F2")</strong> per ticket
+                                </p>
+                            </div>
+                            <div class="col-md-3">
+                                <form asp-action="UpdateCart" method="post" class="d-inline">
+                                    <input type="hidden" name="eventId" value="@item.EventId" />
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" name="quantity" value="@item.Quantity" 
+                                               min="1" max="@item.AvailableTickets" class="form-control" />
+                                        <button type="submit" class="btn btn-outline-primary">
+                                            <i class="fas fa-sync"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                                <small class="text-muted">Max: @item.AvailableTickets</small>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <h5 class="text-success mb-0">$@item.Subtotal.ToString("F2")</h5>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <form asp-action="RemoveFromCart" method="post" class="d-inline">
+                                    <input type="hidden" name="eventId" value="@item.EventId" />
+                                    <button type="submit" class="btn btn-sm btn-danger" 
+                                            onclick="return confirm('Remove this item from cart?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Items:</span>
+                        <strong>@Model.Count</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Tickets:</span>
+                        <strong>@Model.Sum(i => i.Quantity)</strong>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Total:</h5>
+                        <h5 class="text-success">$@Model.Sum(i => i.Subtotal).ToString("F2")</h5>
+                    </div>
+                    <a href="/Purchases/Checkout" class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-credit-card"></i> Proceed to Checkout
+                    </a>
+                    <a href="/Events/Browse" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart" style="font-size: 5rem; color: #ccc;"></i>
+        <h3 class="mt-3">Your cart is empty</h3>
+        <p class="text-muted">Browse our events and add tickets to your cart</p>
+        <a href="/Events/Browse" class="btn btn-primary">
+            <i class="fas fa-search"></i> Browse Events
+        </a>
+    </div>
+}

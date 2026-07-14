@@ -1,0 +1,108 @@
+@model VirtualEventTicketing.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1 class="mb-4"><i class="fas fa-user-edit"></i> Edit Profile</h1>
+        
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                            {
+                                <img src="@Model.ProfilePicture" class="rounded-circle mb-3" 
+                                     style="width: 150px; height: 150px; object-fit: cover;" 
+                                     alt="Current Profile" id="profilePreview" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mb-3" 
+                                     style="width: 150px; height: 150px; margin: 0 auto;" id="profileInitials">
+                                    <span class="text-white" style="font-size: 3rem;">
+                                        @Model.FirstName?.Substring(0, 1)@Model.LastName?.Substring(0, 1)
+                                    </span>
+                                </div>
+                                <img src="" class="rounded-circle mb-3 d-none" 
+                                     style="width: 150px; height: 150px; object-fit: cover;" 
+                                     alt="New Profile" id="profilePreview" />
+                            }
+                            
+                            <div class="mb-3">
+                                <label for="profilePicture" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-camera"></i> Change Photo
+                                </label>
+                                <input type="file" id="profilePicture" name="profilePicture" 
+                                       class="d-none" accept="image/*" onchange="previewImage(this)" />
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control" value="@Model.Email" disabled />
+                                <small class="text-muted">Email cannot be changed</small>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <input type="text" id="firstName" name="firstName" class="form-control" 
+                                           value="@Model.FirstName" required />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <input type="text" id="lastName" name="lastName" class="form-control" 
+                                           value="@Model.LastName" required />
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="phoneNumber" class="form-label">Phone Number</label>
+                                <input type="tel" id="phoneNumber" name="phoneNumber" class="form-control" 
+                                       value="@Model.PhoneNumber" placeholder="(123) 456-7890" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr />
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <a href="/Dashboard" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var preview = document.getElementById('profilePreview');
+                    var initials = document.getElementById('profileInitials');
+                    
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    
+                    if (initials) {
+                        initials.classList.add('d-none');
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

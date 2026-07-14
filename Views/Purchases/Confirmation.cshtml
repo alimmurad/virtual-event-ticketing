@@ -1,0 +1,177 @@
+@model VirtualEventTicketing.ViewModels.PurchaseConfirmationViewModel
+@{
+    ViewData["Title"] = "Purchase Confirmation";
+}
+
+<!-- Confetti Canvas -->
+<canvas id="confetti-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
+
+<div class="text-center mb-4">
+    <div class="success-icon mb-3">
+        <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+    </div>
+    <h1 class="text-success">Purchase Successful!</h1>
+    <p class="lead">Thank you for your purchase, @Model.GuestName</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-receipt"></i> Order Confirmation #@Model.PurchaseId
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">PURCHASE DETAILS</h6>
+                        <p class="mb-1">
+                            <strong>Purchase Date:</strong><br />
+                            @Model.PurchaseDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")
+                        </p>
+                        <p class="mb-1">
+                            <strong>Total Amount:</strong><br />
+                            <span class="text-success fs-4">$@Model.TotalCost.ToString("F2")</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">CONTACT INFORMATION</h6>
+                        <p class="mb-1">
+                            <strong>Name:</strong><br />
+                            @Model.GuestName
+                        </p>
+                        <p class="mb-1">
+                            <strong>Email:</strong><br />
+                            @Model.GuestEmail
+                        </p>
+                        @if (!string.IsNullOrEmpty(Model.GuestPhone))
+                        {
+                            <p class="mb-1">
+                                <strong>Phone:</strong><br />
+                                @Model.GuestPhone
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <hr />
+
+                <h5 class="mb-3"><i class="fas fa-ticket-alt"></i> Your Tickets</h5>
+                
+                @foreach (var item in Model.Items)
+                {
+                    <div class="card mb-3 border-primary">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="card-title mb-2">@item.EventTitle</h5>
+                                    <p class="mb-1">
+                                        <i class="fas fa-calendar text-primary"></i>
+                                        @item.EventDate.ToString("MMMM dd, yyyy")
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-clock text-primary"></i>
+                                        @item.EventTime.ToString(@"hh\:mm") @(item.EventTime.Hours >= 12 ? "PM" : "AM")
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-ticket-alt text-primary"></i>
+                                        <strong>Quantity:</strong> @item.Quantity ticket(s)
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <p class="text-muted mb-1">@item.Quantity × $@item.UnitPrice.ToString("F2")</p>
+                                    <h5 class="text-success mb-0">$@item.Subtotal.ToString("F2")</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-envelope"></i> Confirmation Email Sent</h6>
+                    <p class="mb-0">
+                        A confirmation email with your ticket details has been sent to <strong>@Model.GuestEmail</strong>. 
+                        Please check your inbox (and spam folder if needed).
+                    </p>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-info-circle"></i> Important Information</h6>
+                    <ul class="mb-0">
+                        <li>Save this confirmation number for your records: <strong>#@Model.PurchaseId</strong></li>
+                        <li>You will receive event access links via email closer to the event date</li>
+                        <li>Make sure to join the event 5-10 minutes before the scheduled time</li>
+                    </ul>
+                </div>
+
+                <div class="text-center mt-4">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/Dashboard" class="btn btn-success btn-lg me-2">
+                            <i class="fas fa-ticket-alt"></i> View My Tickets
+                        </a>
+                    }
+                    <a href="/Events/Browse" class="btn btn-primary btn-lg me-2">
+                        <i class="fas fa-search"></i> Browse More Events
+                    </a>
+                    <a href="/" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-icon {
+        animation: scaleIn 0.5s ease-in-out;
+    }
+    
+    @@keyframes scaleIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+@section Scripts {
+    <!-- Confetti JS -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        // Fire confetti on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initial burst
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+
+            // Second burst after delay
+            setTimeout(function() {
+                confetti({
+                    particleCount: 50,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 50,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+            }, 500);
+        });
+    </script>
+}

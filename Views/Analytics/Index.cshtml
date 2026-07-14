@@ -1,0 +1,331 @@
+@model VirtualEventTicketing.ViewModels.AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analytics Dashboard";
+    var isAdmin = ViewBag.IsAdmin as bool? ?? false;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-bar"></i> Analytics Dashboard</h1>
+    <a href="/Dashboard" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Revenue</h6>
+                        <h2 class="mb-0">$@Model.TotalRevenue.ToString("N2")</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Tickets Sold</h6>
+                        <h2 class="mb-0">@Model.TotalTicketsSold</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-ticket-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Events</h6>
+                        <h2 class="mb-0">@Model.TotalEvents</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <!-- Sales by Category Chart -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie text-primary"></i> Ticket Sales by Category</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Revenue Chart -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line text-success"></i> Revenue Per Month</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top 5 Best-Selling Events Table -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-trophy text-warning"></i> Top 5 Best-Selling Events</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.TopEvents.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Rank</th>
+                            <th>Event</th>
+                            <th>Category</th>
+                            <th>Event Date</th>
+                            <th>Tickets Sold</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.TopEvents.Count; i++)
+                        {
+                            var evt = Model.TopEvents[i];
+                            <tr>
+                                <td>
+                                    @if (i == 0)
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="fas fa-crown"></i> #1</span>
+                                    }
+                                    else if (i == 1)
+                                    {
+                                        <span class="badge bg-secondary">#2</span>
+                                    }
+                                    else if (i == 2)
+                                    {
+                                        <span class="badge bg-danger">#3</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-dark">#@(i + 1)</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a href="/Events/Details/@evt.EventId" class="text-decoration-none">
+                                        <strong>@evt.EventTitle</strong>
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary">@evt.CategoryName</span></td>
+                                <td>@evt.EventDate.ToString("MMM dd, yyyy")</td>
+                                <td><strong>@evt.TicketsSold</strong> tickets</td>
+                                <td><strong class="text-success">$@evt.Revenue.ToString("N2")</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0">
+                <i class="fas fa-info-circle"></i> No sales data available yet. Start selling tickets to see analytics!
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Category Breakdown Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-list text-info"></i> Sales Breakdown by Category</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.SalesByCategory.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Category</th>
+                            <th>Tickets Sold</th>
+                            <th>Revenue</th>
+                            <th>% of Total Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model.SalesByCategory)
+                        {
+                            var percentage = Model.TotalRevenue > 0 
+                                ? (category.Revenue / Model.TotalRevenue * 100) 
+                                : 0;
+                            <tr>
+                                <td><span class="badge bg-primary">@category.CategoryName</span></td>
+                                <td>@category.TicketsSold</td>
+                                <td><strong>$@category.Revenue.ToString("N2")</strong></td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: @percentage%;" 
+                                             aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                            @percentage.ToString("F1")%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0">
+                <i class="fas fa-info-circle"></i> No category data available yet.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <script>
+        // Category Sales Data from Model
+        const categoryLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesByCategory.Select(c => c.CategoryName).ToArray()));
+        const categoryTickets = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesByCategory.Select(c => c.TicketsSold).ToArray()));
+        const categoryRevenue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesByCategory.Select(c => c.Revenue).ToArray()));
+
+        // Monthly Revenue Data from Model
+        const monthLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue.Select(m => m.Month).ToArray()));
+        const monthRevenue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue.Select(m => m.Revenue).ToArray()));
+        const monthTickets = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue.Select(m => m.TicketsSold).ToArray()));
+
+        // Chart Colors
+        const colors = [
+            'rgba(102, 126, 234, 0.8)',
+            'rgba(118, 75, 162, 0.8)',
+            'rgba(240, 147, 251, 0.8)',
+            'rgba(250, 112, 154, 0.8)',
+            'rgba(40, 167, 69, 0.8)',
+            'rgba(23, 162, 184, 0.8)'
+        ];
+
+        const borderColors = [
+            'rgba(102, 126, 234, 1)',
+            'rgba(118, 75, 162, 1)',
+            'rgba(240, 147, 251, 1)',
+            'rgba(250, 112, 154, 1)',
+            'rgba(40, 167, 69, 1)',
+            'rgba(23, 162, 184, 1)'
+        ];
+
+        // Category Chart (Doughnut)
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Tickets Sold',
+                    data: categoryTickets,
+                    backgroundColor: colors,
+                    borderColor: borderColors,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    title: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const index = context.dataIndex;
+                                return 'Revenue: $' + categoryRevenue[index].toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Revenue Chart (Line)
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: monthLabels,
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: monthRevenue,
+                    fill: true,
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const index = context.dataIndex;
+                                return [
+                                    'Revenue: $' + context.raw.toFixed(2),
+                                    'Tickets: ' + monthTickets[index]
+                                ];
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

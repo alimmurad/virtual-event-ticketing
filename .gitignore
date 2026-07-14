@@ -1,0 +1,9 @@
+bin/
+obj/
+logs/
+*.log
+.idea/
+.vs/
+*.user
+.DS_Store
+appsettings.Production.json

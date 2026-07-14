@@ -1,0 +1,312 @@
+@model VirtualEventTicketing.ViewModels.EventSearchViewModel
+@{
+    ViewData["Title"] = "Browse Events";
+}
+
+<h1 class="mb-4"><i class="fas fa-search"></i> Browse Events</h1>
+
+<!-- Search & Filter Card -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> Search & Filter</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Search by Title</label>
+                <input type="text" class="form-control" id="searchTerm" 
+                       placeholder="Type to search events..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId">@category.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Availability</label>
+                <select class="form-select" id="availabilityFilter">
+                    <option value="">All</option>
+                    <option value="available">Available</option>
+                    <option value="low">Low Stock</option>
+                    <option value="soldout">Sold Out</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3">
+            <button type="button" class="btn btn-secondary" id="resetFilters">
+                <i class="fas fa-redo"></i> Reset Filters
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner -->
+<div id="loadingSpinner" class="text-center py-4 d-none">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Searching events...</p>
+</div>
+
+<!-- Results Count -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 id="resultsCount">Found @Model.Events.Count event(s)</h4>
+</div>
+
+<!-- Events Container -->
+<div id="eventsResults">
+    @await Html.PartialAsync("_EventsPartial", Model.Events)
+</div>
+
+<!-- Quick Add to Cart Modal -->
+<div class="modal fade" id="quickAddModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-shopping-cart"></i> Add to Cart</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h5 id="modalEventTitle"></h5>
+                <p class="text-muted">Price: $<span id="modalEventPrice"></span> per ticket</p>
+                
+                <div class="mb-3">
+                    <label for="modalQuantity" class="form-label">Quantity</label>
+                    <div class="input-group" style="max-width: 200px;">
+                        <button type="button" class="btn btn-outline-secondary" onclick="decreaseModalQty()">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" id="modalQuantity" class="form-control text-center" value="1" min="1" />
+                        <button type="button" class="btn btn-outline-secondary" onclick="increaseModalQty()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Available: <span id="modalAvailable"></span></small>
+                </div>
+                
+                <div class="alert alert-warning d-none" id="lowStockWarning">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    <span id="lowStockMessage"></span>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>Total: $<span id="modalTotal">0.00</span></strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmAddToCart">
+                    <i class="fas fa-cart-plus"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="successToast" class="toast" role="alert">
+        <div class="toast-header bg-success text-white">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong class="me-auto">Success</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage">
+            Item added to cart!
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let searchTimeout;
+        let currentEventId = 0;
+        let currentEventPrice = 0;
+        let currentAvailable = 0;
+
+        // Live Search with debounce
+        document.getElementById('searchTerm').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(performSearch, 300);
+        });
+
+        document.getElementById('categoryFilter').addEventListener('change', performSearch);
+        document.getElementById('availabilityFilter').addEventListener('change', performSearch);
+
+        document.getElementById('resetFilters').addEventListener('click', function() {
+            document.getElementById('searchTerm').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('availabilityFilter').value = '';
+            performSearch();
+        });
+
+        function performSearch() {
+            const searchTerm = document.getElementById('searchTerm').value;
+            const categoryId = document.getElementById('categoryFilter').value;
+            const availability = document.getElementById('availabilityFilter').value;
+
+            // Show loading spinner
+            document.getElementById('loadingSpinner').classList.remove('d-none');
+            document.getElementById('eventsResults').style.opacity = '0.5';
+
+            fetch(`/Events/SearchEvents?searchTerm=${encodeURIComponent(searchTerm)}&categoryId=${categoryId}&availabilityStatus=${availability}`)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('eventsResults').innerHTML = html;
+                    document.getElementById('loadingSpinner').classList.add('d-none');
+                    document.getElementById('eventsResults').style.opacity = '1';
+                    
+                    // Update results count
+                    const cards = document.querySelectorAll('.event-card');
+                    document.getElementById('resultsCount').textContent = `Found ${cards.length} event(s)`;
+                    
+                    // Re-attach event listeners to new buttons
+                    attachAddToCartListeners();
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    document.getElementById('loadingSpinner').classList.add('d-none');
+                    document.getElementById('eventsResults').style.opacity = '1';
+                });
+        }
+
+        // Add to Cart functionality
+        function attachAddToCartListeners() {
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentEventId = this.dataset.eventId;
+                    currentEventPrice = parseFloat(this.dataset.eventPrice);
+                    currentAvailable = parseInt(this.dataset.available);
+                    
+                    document.getElementById('modalEventTitle').textContent = this.dataset.eventTitle;
+                    document.getElementById('modalEventPrice').textContent = currentEventPrice.toFixed(2);
+                    document.getElementById('modalAvailable').textContent = currentAvailable;
+                    document.getElementById('modalQuantity').value = 1;
+                    document.getElementById('modalQuantity').max = currentAvailable;
+                    
+                    updateModalTotal();
+                    checkLowStock();
+                    
+                    new bootstrap.Modal(document.getElementById('quickAddModal')).show();
+                });
+            });
+        }
+
+        function decreaseModalQty() {
+            const input = document.getElementById('modalQuantity');
+            if (parseInt(input.value) > 1) {
+                input.value = parseInt(input.value) - 1;
+                updateModalTotal();
+            }
+        }
+
+        function increaseModalQty() {
+            const input = document.getElementById('modalQuantity');
+            if (parseInt(input.value) < currentAvailable) {
+                input.value = parseInt(input.value) + 1;
+                updateModalTotal();
+            }
+        }
+
+        document.getElementById('modalQuantity').addEventListener('change', function() {
+            if (this.value < 1) this.value = 1;
+            if (this.value > currentAvailable) this.value = currentAvailable;
+            updateModalTotal();
+        });
+
+        function updateModalTotal() {
+            const qty = parseInt(document.getElementById('modalQuantity').value);
+            const total = qty * currentEventPrice;
+            document.getElementById('modalTotal').textContent = total.toFixed(2);
+        }
+
+        function checkLowStock() {
+            const warning = document.getElementById('lowStockWarning');
+            if (currentAvailable < 10) {
+                warning.classList.remove('d-none');
+                document.getElementById('lowStockMessage').textContent = 
+                    `Only ${currentAvailable} tickets left! Get them before they're gone!`;
+            } else {
+                warning.classList.add('d-none');
+            }
+        }
+
+        // Confirm Add to Cart
+        document.getElementById('confirmAddToCart').addEventListener('click', function() {
+            const quantity = parseInt(document.getElementById('modalQuantity').value);
+            
+            this.disabled = true;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Adding...';
+
+            fetch('/Purchases/AddToCartAjax', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    eventId: parseInt(currentEventId),
+                    quantity: quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('quickAddModal')).hide();
+                    
+                    // Update cart badge
+                    updateCartBadge(data.cartCount);
+                    
+                    // Show success toast
+                    document.getElementById('toastMessage').textContent = data.message;
+                    new bootstrap.Toast(document.getElementById('successToast')).show();
+                    
+                    // Refresh search to update stock display
+                    performSearch();
+                } else {
+                    alert(data.message);
+                }
+                
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-cart-plus"></i> Add to Cart';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to add to cart. Please try again.');
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-cart-plus"></i> Add to Cart';
+            });
+        });
+
+        function updateCartBadge(count) {
+            let badge = document.getElementById('cartBadge');
+            if (!badge) {
+                // Create badge if doesn't exist
+                const cartLink = document.querySelector('a[href="/Purchases/ViewCart"]');
+                if (cartLink) {
+                    badge = document.createElement('span');
+                    badge.id = 'cartBadge';
+                    badge.className = 'badge bg-danger ms-1';
+                    cartLink.appendChild(badge);
+                }
+            }
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline' : 'none';
+            }
+        }
+
+        // Initial attachment
+        attachAddToCartListeners();
+
+        // Load cart count on page load
+        fetch('/Purchases/GetCartCount')
+            .then(response => response.json())
+            .then(data => updateCartBadge(data.count));
+    </script>
+}

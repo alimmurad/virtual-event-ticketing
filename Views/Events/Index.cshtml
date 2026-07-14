@@ -1,0 +1,104 @@
+@model IEnumerable<VirtualEventTicketing.Models.Event>
+@{
+    ViewData["Title"] = "Manage Events";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-calendar-alt"></i> Manage Events</h1>
+    <a href="/Events/Create" class="btn btn-success">
+        <i class="fas fa-plus"></i> Add New Event
+    </a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <select name="categoryId" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    @foreach (var category in ViewBag.Categories as List<VirtualEventTicketing.Models.Category>)
+                    {
+                        <option value="@category.CategoryId" selected="@(ViewBag.SelectedCategory == category.CategoryId)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a href="/Events" class="btn btn-secondary w-100">Clear Filter</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Price</th>
+                    <th>Available Tickets</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var evt in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@evt.Title</strong>
+                            @if (evt.AvailableTickets < 5)
+                            {
+                                <span class="badge bg-warning text-dark ms-2">Low Stock</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">@evt.Category?.Name</span>
+                        </td>
+                        <td>@evt.EventDate.ToString("MMM dd, yyyy")</td>
+                        <td>@evt.EventTime.ToString(@"hh\:mm") @(evt.EventTime.Hours >= 12 ? "PM" : "AM")</td>
+                        <td><strong>$@evt.TicketPrice.ToString("F2")</strong></td>
+                        <td>
+                            @if (evt.AvailableTickets == 0)
+                            {
+                                <span class="badge bg-danger">Sold Out</span>
+                            }
+                            else if (evt.AvailableTickets < 5)
+                            {
+                                <span class="text-warning fw-bold">@evt.AvailableTickets</span>
+                            }
+                            else
+                            {
+                                <span class="text-success">@evt.AvailableTickets</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/Events/Details/@evt.EventId" class="btn btn-info" title="Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="/Events/Edit/@evt.EventId" class="btn btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="/Events/Delete/@evt.EventId" class="btn btn-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> No events found. Click "Add New Event" to create one.
+    </div>
+}
