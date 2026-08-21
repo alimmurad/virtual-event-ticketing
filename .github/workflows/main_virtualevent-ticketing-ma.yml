@@ -38,6 +38,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
+    if: ${{ secrets.AZUREAPPSERVICE_CLIENTID_2F6505D7ABF74A71B7EB0473FDF583C1 != '' && secrets.AZUREAPPSERVICE_TENANTID_D5538F27AD694959A4D96E2AB25FAB92 != '' && secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_DEE825509272401481308E59364FC504 != '' }}
     permissions:
       id-token: write
       contents: read
